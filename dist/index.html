@@ -230,8 +230,13 @@ body{background:#56000d}
 .floor::before{content:"";position:absolute;left:46%;bottom:18%;width:clamp(92px,11vw,125px);aspect-ratio:1.55;background:url("assets/christmas/gifts.png") center/contain no-repeat;filter:drop-shadow(0 5px 0 rgba(41,0,4,.34))}
 .cattrack{bottom:0}
 .catwalk{width:clamp(94px,13vw,145px);filter:drop-shadow(0 5px 0 rgba(46,0,5,.36))}
-.candles{right:clamp(8px,3vw,40px);bottom:0;width:clamp(70px,8vw,95px);filter:drop-shadow(0 6px 0 rgba(46,0,5,.36))}
+.candles{right:clamp(8px,3vw,40px);bottom:0;width:clamp(122px,14vw,168px);filter:drop-shadow(0 6px 0 rgba(46,0,5,.36))}
 .candles .flame,.candles .glow{display:none}
+.winter-sky{position:fixed;z-index:30;inset:0;overflow:hidden;pointer-events:none}
+.winter-particle{position:absolute;left:var(--left);top:-12vh;width:var(--size);max-width:none;opacity:var(--opacity);filter:drop-shadow(0 0 5px rgba(255,255,255,.55));animation:winter-fall var(--duration) linear var(--delay) infinite;will-change:transform}
+.winter-particle.star{filter:drop-shadow(0 0 6px rgba(255,214,44,.7));animation-name:star-fall}
+@keyframes winter-fall{from{transform:translate3d(0,-10vh,0) rotate(0deg)}to{transform:translate3d(var(--drift),120vh,0) rotate(300deg)}}
+@keyframes star-fall{0%{transform:translate3d(0,-10vh,0) rotate(-8deg) scale(.8)}45%{transform:translate3d(0,48vh,0) rotate(10deg) scale(1.05)}100%{transform:translate3d(var(--drift),120vh,0) rotate(-12deg) scale(.8)}}
 .rules-view{background:rgba(255,248,220,.98);color:#281208;box-shadow:0 calc(-1*var(--px)) 0 #ffd12b,0 var(--px) 0 #7b0012,calc(-1*var(--px)) 0 0 #7b0012,var(--px) 0 0 #7b0012,inset 0 0 0 var(--px) #087d36}
 .rules-title{color:#b8001c;text-shadow:0 4px 0 #ffc82c}
 .rule-card{background:#fff8df;box-shadow:0 calc(-1*var(--px)) 0 #ffd12b,0 var(--px) 0 #53000c,calc(-1*var(--px)) 0 0 #53000c,var(--px) 0 0 #53000c,inset 0 0 0 var(--px) #087d36}
@@ -243,7 +248,8 @@ body{background:#56000d}
 .line-notice{color:#fff8d8;background:#b8001c;box-shadow:0 calc(-1*var(--px)) 0 #5c000d,0 var(--px) 0 #5c000d,calc(-1*var(--px)) 0 0 #5c000d,var(--px) 0 0 #5c000d,inset 0 0 0 var(--px) #ffd12b}
 .line-notice strong{color:#ffe36a}
 .pk{display:none}
-@media (max-width:620px){.b1{left:-6px;top:68px;width:104px}.sp3{display:block;right:5px;top:72px;width:62px}.floor::before{left:39%;width:88px}.candles{width:72px}}
+@media (max-width:620px){.b1{left:-6px;top:68px;width:104px}.sp3{display:block;right:5px;top:72px;width:62px}.floor::before{left:39%;width:88px}.candles{width:116px}}
+@media (prefers-reduced-motion:reduce){.winter-sky{display:none}}
 </style>
 </head>
 <body>
@@ -340,6 +346,28 @@ const CHRISTMAS_BLANK={
   ['.candles>img','tree.png','']
 ].forEach(([selector,file,alt])=>{const image=$(selector);if(image){image.src=CHRISTMAS_ROOT+file;image.alt=alt}});
 $('#bigImg').src=CHRISTMAS_BLANK.orange;
+
+// Decorative falling snowflakes and occasional stars; no game state is involved.
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const winterSky=document.createElement('div');
+  winterSky.className='winter-sky';
+  winterSky.setAttribute('aria-hidden','true');
+  for(let i=0;i<22;i++){
+    const particle=document.createElement('img');
+    const isStar=i%5===3;
+    particle.className='winter-particle'+(isStar?' star':'');
+    particle.src=CHRISTMAS_ROOT+(isStar?'star.png':'snowflake.png');
+    particle.alt='';
+    particle.style.setProperty('--left',((i*37+7)%100)+'%');
+    particle.style.setProperty('--size',(isStar?16+(i*5)%14:15+(i*7)%21)+'px');
+    particle.style.setProperty('--opacity',(isStar?.38+(i%3)*.1:.28+(i%4)*.1).toFixed(2));
+    particle.style.setProperty('--duration',(11+(i*3)%10)+'s');
+    particle.style.setProperty('--delay',(-((i*2.7)%20))+'s');
+    particle.style.setProperty('--drift',(-45+(i*23)%90)+'px');
+    winterSky.appendChild(particle);
+  }
+  document.body.appendChild(winterSky);
+}
 
 // pixel pumpkins in the panel header
 const PK=["....gg.....","..ooogoooo.",".ooooooooo.","ooxoooooxoo","oooooxooooo","ooxoxoxoxoo",".ooooooooo.","..ooooooo.."];
